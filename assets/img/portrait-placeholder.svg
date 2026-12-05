@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Portrait placeholder">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="72%">
+      <stop offset="0" stop-color="#5b4326"/>
+      <stop offset=".55" stop-color="#3b2a17"/>
+      <stop offset="1" stop-color="#22160c"/>
+    </radialGradient>
+    <linearGradient id="sil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8d3a8" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#e8d3a8" stop-opacity=".10"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <g fill="none" stroke="#e8d3a8" stroke-opacity=".18" stroke-width="1">
+    <rect x="14" y="14" width="372" height="372" rx="2"/>
+    <rect x="22" y="22" width="356" height="356" rx="1" stroke-opacity=".10"/>
+  </g>
+  <g fill="url(#sil)">
+    <circle cx="200" cy="158" r="62"/>
+    <path d="M200 232 C 118 232 78 292 72 400 L 328 400 C 322 292 282 232 200 232 Z"/>
+  </g>
+  <g fill="none" stroke="#e8d3a8" stroke-opacity=".28" stroke-width="1.1">
+    <circle cx="200" cy="158" r="62"/>
+    <path d="M200 232 C 118 232 78 292 72 400 M200 232 C 282 232 322 292 328 400"/>
+  </g>
+  <text x="200" y="352" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif"
+        font-size="15" letter-spacing="4" fill="#e8d3a8" fill-opacity=".62">YOUR PORTRAIT</text>
+  <text x="200" y="376" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif"
+        font-size="10" letter-spacing="2.4" fill="#e8d3a8" fill-opacity=".34">CONFIG.HTML</text>
+</svg>

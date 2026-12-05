@@ -1,0 +1,722 @@
+/* ============================================================
+   CH4 · THE ART OF MAGIC
+   Two rooms of the same archive: a reading room with one unfinished record,
+   and a workroom with a cauldron. Paper and iron; no neon.
+   ============================================================ */
+
+#chapter-magic{
+  --paper:#f2e6c9;
+  --paper-2:#e2cfa6;
+  --mg-ink:#3a2410;
+  --mg-ink-soft:#6a4a29;
+  --mg-gold:#c9a24a;
+  --mg-gold-lit:#f0cf85;
+  --mg-red:#8c1d18;
+  background:
+    radial-gradient(ellipse at 50% 38%, #16120c 0%, #0a0908 48%, #040404 100%);
+}
+#chapter-magic .mg-room{position:absolute;inset:0;z-index:0;pointer-events:none}
+
+/* the shelves read as depth, not decoration: two vertical gradients with a
+   faint grain and a few book spines drawn in CSS */
+#chapter-magic .mg-shelf{
+  position:absolute;top:0;bottom:0;width:clamp(70px,11vw,170px);
+  opacity:.5;
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(0,0,0,.55) 0 3px, rgba(120,86,42,.22) 3px 8px,
+      rgba(60,40,18,.35) 8px 11px, rgba(0,0,0,.5) 11px 16px),
+    linear-gradient(180deg,#0b0906,#141009 40%,#0a0806);
+  mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 78%,transparent 100%);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 78%,transparent 100%);
+}
+#chapter-magic .mg-shelf.left{left:0;border-right:1px solid rgba(201,162,74,.10)}
+#chapter-magic .mg-shelf.right{right:0;border-left:1px solid rgba(201,162,74,.10);transform:scaleX(-1)}
+
+#chapter-magic .mg-actmark{
+  position:absolute;left:clamp(18px,3.4vw,48px);top:clamp(18px,4vh,40px);
+  display:flex;align-items:baseline;gap:10px;
+  font-family:var(--serif-display);letter-spacing:.3em;font-size:9px;
+  color:rgba(201,162,74,.42);text-transform:uppercase;
+}
+#chapter-magic .mg-num{font-size:22px;color:rgba(201,162,74,.55);letter-spacing:.1em}
+#chapter-magic .mg-actcn{letter-spacing:.14em;font-family:var(--cjk-sans);text-transform:none;opacity:.6}
+
+/* ------------------------------------------------------------ views */
+#chapter-magic .mg-view{
+  position:absolute;inset:0;z-index:5;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:clamp(16px,4vh,48px) clamp(16px,4vw,56px);
+  opacity:0;visibility:hidden;pointer-events:none;
+  /* Leaving is quick and arriving is slow. Matched durations made both views
+     half-transparent at once, so the cauldron showed straight through the
+     incoming archive sheet for most of a second. */
+  transition:opacity .32s linear,visibility .32s;
+}
+#chapter-magic .mg-view.active{
+  opacity:1;visibility:visible;pointer-events:auto;
+  transition:opacity .9s var(--ease-out) .3s,visibility 0s;
+}
+
+/* ------------------------------------------------------------ notice */
+#chapter-magic .mg-notice{
+  width:min(660px,92vw);
+  margin:0 auto clamp(14px,2.4vh,26px);
+  font-family:var(--mono);font-size:clamp(10px,1.02vw,12.5px);
+  letter-spacing:.16em;line-height:2;
+  color:rgba(240,207,133,.62);
+  border-left:1px solid rgba(201,162,74,.28);
+  padding-left:16px;
+  opacity:0;transform:translateY(8px);
+  transition:opacity 1s var(--ease-out),transform 1s var(--ease-out);
+}
+#chapter-magic .mg-notice.on{opacity:1;transform:none}
+#chapter-magic .mg-notice-head{
+  color:rgba(255,214,140,.9);letter-spacing:.28em;
+  margin-bottom:6px;
+}
+#chapter-magic .mg-notice-line{
+  opacity:0;transform:translateX(-6px);
+  transition:opacity .6s var(--ease-out),transform .6s var(--ease-out);
+}
+#chapter-magic .mg-notice-line.on{opacity:1;transform:none}
+#chapter-magic .mg-notice-line.blank{height:.6em}
+
+/* ------------------------------------------------------------ the card */
+#chapter-magic .mg-card{
+  position:relative;
+  width:min(760px,92vw);
+  max-height:min(72vh,720px);overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:thin;scrollbar-color:rgba(90,60,26,.4) transparent;
+  padding:clamp(26px,5vh,52px) clamp(24px,5vw,64px) clamp(26px,4vh,42px);
+  background:
+    radial-gradient(ellipse at 18% 8%, rgba(255,250,232,.9), transparent 42%),
+    radial-gradient(ellipse at 88% 96%, rgba(160,120,58,.24), transparent 46%),
+    linear-gradient(160deg,#f4e9cd 0%,#eadcba 52%,#ddc9a2 100%);
+  color:var(--mg-ink);
+  box-shadow:
+    0 40px 90px -30px rgba(0,0,0,.9),
+    0 2px 0 rgba(255,255,255,.4) inset,
+    0 0 0 1px rgba(90,60,26,.22);
+  opacity:0;transform:translateY(18px) scale(.99);
+  transition:opacity 1.1s var(--ease-out),transform 1.1s var(--ease-out),filter .7s;
+  filter:saturate(.96);
+}
+#chapter-magic .mg-card::-webkit-scrollbar{width:0}
+#chapter-magic .mg-card.on{opacity:1;transform:none}
+#chapter-magic .mg-card.sealing{filter:blur(6px) brightness(.7);transform:scale(.985)}
+
+/* torn edge, drawn as a mask so it scales */
+#chapter-magic .mg-card::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;opacity:.12;
+}
+
+#chapter-magic .mg-eyebrow{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.26em;
+  color:rgba(90,60,26,.66);margin-bottom:14px;
+}
+#chapter-magic .mg-title{
+  margin:0;font-family:var(--serif-display);font-weight:700;
+  font-size:clamp(20px,3.1vw,34px);letter-spacing:.1em;line-height:1.14;
+  color:#2e1a08;
+}
+#chapter-magic .mg-title-cn{
+  margin-top:8px;font-family:var(--cjk-serif);font-size:clamp(14px,2vw,20px);
+  letter-spacing:.34em;color:#5a3a1f;
+}
+#chapter-magic .mg-rule{
+  display:flex;align-items:center;gap:12px;margin:18px 0 22px;
+  color:#a97f2e;font-size:9px;
+}
+#chapter-magic .mg-rule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(120,86,42,.55),transparent)}
+#chapter-magic .mg-rule em{font-style:normal;opacity:.8}
+
+#chapter-magic .mg-dear{
+  margin:0;font-family:var(--hand);font-size:clamp(24px,3.6vw,34px);
+  color:#3a2410;line-height:1.1;
+}
+#chapter-magic .mg-prompt{
+  margin:14px 0 0;font-family:var(--serif-body);font-style:italic;
+  font-size:clamp(14px,1.7vw,17px);color:#5a3a1f;line-height:1.5;
+}
+#chapter-magic .mg-q{
+  margin:22px 0 12px;font-family:var(--cjk-serif);
+  font-size:clamp(15px,2.1vw,19px);letter-spacing:.06em;color:#2e1a08;
+  font-weight:600;
+}
+
+/* the writing field: ruled paper, a quill resting at the right edge */
+#chapter-magic .mg-field{position:relative}
+#chapter-magic .mg-input{
+  width:100%;min-height:96px;resize:none;
+  display:block;padding:14px 62px 14px 16px;
+  font-family:var(--cjk-serif);font-size:clamp(14px,1.9vw,17px);line-height:1.9;
+  color:#2e1a08;
+  background:
+    repeating-linear-gradient(180deg,transparent 0 calc(1.9em - 1px),rgba(120,86,42,.20) calc(1.9em - 1px) 1.9em),
+    rgba(255,250,235,.42);
+  border:1px solid rgba(120,86,42,.34);
+  border-radius:2px;outline:none;
+  box-shadow:inset 0 2px 12px rgba(90,60,26,.10);
+  transition:border-color .35s,box-shadow .35s,background .35s;
+}
+#chapter-magic .mg-input::placeholder{color:rgba(90,60,26,.42)}
+#chapter-magic .mg-input:focus{
+  border-color:rgba(140,29,24,.55);
+  box-shadow:inset 0 2px 12px rgba(90,60,26,.12),0 0 0 3px rgba(169,127,46,.13);
+  background-color:rgba(255,250,235,.62);
+}
+#chapter-magic .mg-quill{
+  position:absolute;right:12px;top:6px;width:52px;pointer-events:none;
+  opacity:.55;transform-origin:80% 90%;transform:rotate(8deg);
+  transition:opacity .5s;
+}
+#chapter-magic .mg-input:focus + .mg-quill{opacity:.95;animation:quillNod 3.4s ease-in-out infinite}
+@keyframes quillNod{
+  0%,100%{transform:rotate(8deg) translateY(0)}
+  50%{transform:rotate(11deg) translateY(2px)}
+}
+
+#chapter-magic .mg-meta{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-top:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;
+  color:rgba(90,60,26,.62);
+}
+#chapter-magic .mg-count{color:rgba(90,60,26,.45)}
+/* Past 200 the counter is a nudge, not a rejection: the card deliberately has
+   no maxlength, so turning the number red read as an error the writer could not
+   fix. Warm amber says "longer than suggested" and nothing more. */
+#chapter-magic .mg-count.over{color:rgba(150,92,28,.82)}
+
+#chapter-magic .mg-seal{
+  display:block;margin:26px auto 0;
+  padding:13px 30px;
+  font-family:var(--serif-display);font-size:11px;letter-spacing:.3em;
+  color:#f6ead0;background:linear-gradient(180deg,#8c1d18,#6a120f);
+  border:1px solid rgba(60,6,4,.7);border-radius:2px;
+  box-shadow:0 6px 20px -8px rgba(90,12,10,.85),0 1px 0 rgba(255,190,170,.22) inset;
+  opacity:.62;cursor:not-allowed;
+  transition:opacity .45s,transform .3s,box-shadow .45s,filter .45s;
+}
+#chapter-magic .mg-seal.ready{
+  opacity:1;cursor:pointer;
+  box-shadow:0 10px 30px -8px rgba(150,28,20,.9),0 1px 0 rgba(255,190,170,.3) inset;
+}
+#chapter-magic .mg-seal.ready:hover{transform:translateY(-2px);filter:brightness(1.08)}
+#chapter-magic .mg-seal-hint{
+  margin:12px 0 0;text-align:center;
+  font-family:var(--cjk-sans);font-size:10.5px;letter-spacing:.14em;
+  color:rgba(90,60,26,.5);
+}
+/* online-mode data disclosure — quiet, but legible */
+#chapter-magic .mg-data-note{
+  margin:14px auto 0;max-width:46ch;text-align:center;
+  font-family:var(--serif-body);font-style:italic;font-size:10.5px;
+  line-height:1.65;letter-spacing:.02em;
+  color:rgba(90,60,26,.46);
+}
+#chapter-magic .mg-data-note-cn{
+  margin:4px auto 0;max-width:44ch;text-align:center;
+  font-family:var(--cjk-serif);font-size:10.5px;line-height:1.8;
+  letter-spacing:.03em;color:rgba(90,60,26,.42);
+}
+/* Part II sits on the dark workroom, so flip to light ink */
+#chapter-magic .mg-wish .mg-data-note{
+  margin-top:12px;text-align:left;
+  color:rgba(232,226,210,.34);
+}
+#chapter-magic .mg-wish .mg-data-note-cn{
+  margin-top:3px;text-align:left;
+  color:rgba(232,226,210,.3);
+}
+#chapter-magic .mg-hint{
+  margin:18px auto 0;text-align:center;
+  font-family:var(--serif-body);font-style:italic;font-size:13px;letter-spacing:.06em;
+  color:rgba(232,226,210,.34);
+}
+#chapter-magic .nudge{animation:nudge .4s ease-out}
+@keyframes nudge{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-5px)}75%{transform:translateX(5px)}
+}
+
+/* ------------------------------------------------------- sending log */
+#chapter-magic .mg-sending{
+  position:absolute;inset:0;z-index:4;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 50%, rgba(8,7,5,.55), rgba(3,3,3,.9));
+  opacity:0;visibility:hidden;transition:opacity .5s ease-out,visibility .5s;
+}
+#chapter-magic .mg-sending.on{opacity:1;visibility:visible}
+#chapter-magic .mg-sending-inner{
+  font-family:var(--mono);font-size:clamp(11px,1.1vw,13.5px);
+  letter-spacing:.18em;line-height:2.6;
+  color:#f0cf85;text-shadow:0 0 20px rgba(240,200,110,.5);
+}
+#chapter-magic .mg-send-line{
+  opacity:0;transform:translateY(5px);
+  transition:opacity .5s var(--ease-out),transform .5s var(--ease-out);
+}
+#chapter-magic .mg-send-line.on{opacity:1;transform:none}
+#chapter-magic .mg-send-line::after{
+  content:'';display:inline-block;width:7px;height:1.05em;margin-left:6px;
+  background:currentColor;vertical-align:-.18em;opacity:0;
+  animation:blink 1s steps(2) infinite;
+}
+@keyframes blink{0%,49%{opacity:0}50%,100%{opacity:.85}}
+
+/* ------------------------------------------------------------ the letter */
+#chapter-magic .mg-view-2{justify-content:center}
+#chapter-magic .mg-diary{
+  position:relative;
+  width:min(720px,92vw);max-height:min(66vh,620px);
+  display:flex;flex-direction:column;overflow:hidden;
+  padding:clamp(26px,4.4vh,46px) clamp(24px,5vw,60px) clamp(20px,3vh,32px);
+  background:
+    radial-gradient(ellipse at 12% 6%, rgba(255,248,228,.95), transparent 46%),
+    linear-gradient(155deg,#f7ecd1,#e9dbb8 60%,#dcc9a1);
+  color:var(--mg-ink);
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.92),0 0 0 1px rgba(90,60,26,.22);
+  transform:rotate(-.4deg) translateY(16px);opacity:0;
+  transition:opacity 1.1s var(--ease-out),transform 1.1s var(--ease-out);
+  scrollbar-width:thin;
+}
+/* the sheet scrolls; the foot (and its CONTINUE) stays put */
+#chapter-magic .mg-diary-body{
+  flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;
+  padding-right:6px;
+}
+#chapter-magic .mg-diary-body::-webkit-scrollbar{width:4px}
+#chapter-magic .mg-diary-body::-webkit-scrollbar-thumb{background:rgba(120,86,42,.28);border-radius:2px}
+#chapter-magic .mg-diary.on{transform:rotate(-.4deg);opacity:1}
+#chapter-magic .mg-diary-tape{
+  position:absolute;top:-13px;left:50%;width:120px;height:26px;margin-left:-60px;
+  background:linear-gradient(180deg,rgba(230,214,170,.7),rgba(200,180,130,.5));
+  border:1px solid rgba(120,86,42,.2);
+  transform:rotate(-1.4deg);
+  box-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+#chapter-magic .mg-diary-head{
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  padding-bottom:12px;margin-bottom:18px;
+  border-bottom:1px solid rgba(120,86,42,.28);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;
+  color:rgba(90,60,26,.7);
+}
+#chapter-magic .mg-from b{
+  color:var(--accent,#8c1d18);font-weight:400;
+}
+#chapter-magic .mg-from-cn{
+  font-family:var(--cjk-serif);letter-spacing:.2em;font-size:11px;
+  color:rgba(90,60,26,.55);
+}
+#chapter-magic .mg-letter-salute{
+  font-family:var(--hand);font-size:clamp(22px,3vw,30px);
+  color:#3a2410;margin-bottom:10px;
+  opacity:0;transform:translateY(4px);
+  transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);
+}
+#chapter-magic .mg-letter-salute.on{opacity:1;transform:none}
+#chapter-magic .mg-letter-text{
+  font-family:var(--serif-body);font-size:clamp(14px,1.75vw,18px);
+  line-height:1.95;color:#33200e;white-space:pre-wrap;
+}
+#chapter-magic .mg-letter-sig{
+  margin-top:22px;text-align:right;opacity:0;transform:translateY(4px);
+  transition:opacity .9s var(--ease-out),transform .9s var(--ease-out);
+}
+#chapter-magic .mg-letter-sig.on{opacity:1;transform:none}
+#chapter-magic .mg-sig-name{
+  display:block;font-family:var(--hand);font-size:clamp(24px,3.2vw,32px);
+  color:var(--accent,#3a2410);
+}
+#chapter-magic .mg-sig-title{
+  display:block;margin-top:2px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.22em;
+  color:rgba(90,60,26,.6);
+}
+#chapter-magic .mg-diary-foot{
+  flex:0 0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin-top:16px;padding-top:14px;border-top:1px solid rgba(120,86,42,.24);
+}
+#chapter-magic .mg-owl{
+  font-family:var(--mono);font-size:9px;letter-spacing:.22em;
+  color:rgba(90,60,26,.55);
+}
+#chapter-magic .mg-continue,
+#chapter-magic .mg-next{
+  font-family:var(--serif-display);font-size:10px;letter-spacing:.26em;
+  color:#f6ead0;background:linear-gradient(180deg,#5c4520,#3a2a12);
+  border:1px solid rgba(201,162,74,.35);border-radius:2px;
+  padding:10px 20px;cursor:pointer;
+  opacity:0;visibility:hidden;transform:translateY(6px);
+  transition:opacity .6s var(--ease-out),transform .6s var(--ease-out),
+    visibility .6s,filter .3s;
+}
+#chapter-magic .mg-continue.on,
+#chapter-magic .mg-next.on{opacity:1;visibility:visible;transform:none}
+#chapter-magic .mg-continue:hover,
+#chapter-magic .mg-next:hover{filter:brightness(1.25)}
+
+#chapter-magic .mg-yours{
+  width:min(720px,92vw);margin-top:20px;
+  display:flex;flex-direction:column;gap:4px;
+  font-family:var(--cjk-serif);font-size:clamp(12px,1.5vw,14px);
+  color:rgba(232,226,210,.62);
+  opacity:0;transform:translateY(8px);
+  transition:opacity 1.2s var(--ease-out),transform 1.2s var(--ease-out);
+}
+#chapter-magic .mg-yours.on{opacity:1;transform:none}
+#chapter-magic .mg-yours-k{
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.26em;
+  color:rgba(201,162,74,.5);
+}
+/* the sentence is now unbounded, so a long one must be able to say so: clamp
+   it to a few lines instead of pushing the letter off the screen */
+#chapter-magic .mg-yours-v{
+  line-height:1.8;color:rgba(240,222,186,.78);
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;
+  overflow:hidden;
+}
+
+/* ---------------------------------------------------------- corridor */
+#chapter-magic .mg-transition{
+  width:min(760px,90vw);text-align:center;
+  font-family:var(--mono);font-size:clamp(11px,1.15vw,14px);
+  letter-spacing:.2em;line-height:2.4;color:rgba(240,207,133,.8);
+  text-shadow:0 0 24px rgba(240,200,110,.35);
+}
+#chapter-magic .mg-t-line{
+  opacity:0;transform:translateY(6px);
+  transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);
+}
+#chapter-magic .mg-t-line.on{opacity:1;transform:none}
+#chapter-magic .mg-t-line.blank{height:.5em;line-height:1}
+#chapter-magic .mg-t-next{
+  margin-top:26px;
+  display:flex;flex-direction:column;gap:10px;align-items:center;
+  opacity:0;transform:translateY(10px);
+  transition:opacity 1.2s var(--ease-out),transform 1.2s var(--ease-out);
+}
+#chapter-magic .mg-t-next.on{opacity:1;transform:none}
+#chapter-magic .mg-t-next .k{
+  font-size:9px;letter-spacing:.34em;color:rgba(201,162,74,.7);
+}
+#chapter-magic .mg-t-next .v{
+  font-family:var(--serif-display);font-size:clamp(16px,2.4vw,26px);
+  letter-spacing:.16em;color:#f6e7c4;
+  text-shadow:0 0 30px rgba(240,200,110,.5);
+}
+
+/* ---------------------------------------------------------- workroom */
+#chapter-magic .mg-view-4{justify-content:flex-start;overflow-y:auto;scrollbar-width:none}
+#chapter-magic .mg-view-4::-webkit-scrollbar{width:0}
+#chapter-magic .mg-p2{
+  width:min(1080px,94vw);margin:auto;padding:clamp(10px,3vh,36px) 0 clamp(30px,7vh,70px);
+}
+#chapter-magic .mg-p2-head{text-align:center}
+#chapter-magic .mg-p2-title{
+  margin:10px 0 0;font-family:var(--serif-display);font-weight:700;
+  font-size:clamp(18px,2.9vw,32px);letter-spacing:.12em;color:#f2e3c2;
+}
+#chapter-magic .mg-p2-cn{
+  margin-top:8px;font-family:var(--cjk-serif);font-size:clamp(12px,1.6vw,16px);
+  letter-spacing:.3em;color:rgba(232,226,210,.55);
+}
+#chapter-magic .mg-p2-opening{
+  margin:18px 0 0;font-family:var(--serif-body);font-style:italic;
+  font-size:clamp(14px,1.7vw,18px);color:rgba(240,207,133,.85);
+}
+#chapter-magic .mg-p2-sub{
+  margin:6px 0 0;font-family:var(--cjk-serif);
+  font-size:clamp(11px,1.4vw,13px);letter-spacing:.06em;color:rgba(232,226,210,.45);
+}
+
+#chapter-magic .mg-bench{
+  display:grid;grid-template-columns:1.35fr .9fr;gap:clamp(16px,3vw,44px);
+  align-items:center;margin-top:clamp(14px,3vh,34px);
+}
+#chapter-magic .mg-cauldron-wrap{
+  position:relative;aspect-ratio:1.32/1;
+  border-radius:4px;
+  background:
+    radial-gradient(ellipse at 50% 78%, rgba(120,74,26,.16), transparent 62%),
+    radial-gradient(ellipse at 50% 46%, rgba(30,34,48,.55), transparent 76%);
+  box-shadow:inset 0 0 90px rgba(0,0,0,.6);
+  overflow:hidden;
+}
+#chapter-magic .mg-cauldron{width:100%;height:100%;display:block}
+#chapter-magic .mg-cauldron-wrap.flash{animation:cauldronFlash 1.3s ease-out}
+@keyframes cauldronFlash{
+  0%{box-shadow:inset 0 0 90px rgba(0,0,0,.6)}
+  22%{box-shadow:inset 0 0 120px rgba(255,226,160,.34),0 0 70px rgba(255,210,130,.28)}
+  100%{box-shadow:inset 0 0 90px rgba(0,0,0,.6)}
+}
+
+/* the HUD lives in the empty air above the rim, never over the liquid */
+#chapter-magic .mg-hud{
+  position:absolute;left:16px;right:16px;top:12px;
+  display:flex;flex-direction:column;gap:6px;pointer-events:none;
+  text-shadow:0 1px 10px rgba(0,0,0,.9);
+}
+#chapter-magic .mg-stages{display:flex;flex-wrap:wrap;gap:6px 14px}
+#chapter-magic .mg-stage{
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.2em;
+  color:rgba(232,226,210,.2);
+  transition:color .7s,text-shadow .7s;
+}
+#chapter-magic .mg-stage em{
+  font-style:normal;margin-right:5px;color:rgba(201,162,74,.28);
+  transition:color .7s;
+}
+#chapter-magic .mg-stage.on{color:rgba(255,226,160,.9);text-shadow:0 0 14px rgba(255,200,110,.45)}
+#chapter-magic .mg-stage.on em{color:rgba(255,226,160,.55)}
+#chapter-magic .mg-log{
+  min-height:2.6em;font-family:var(--mono);font-size:9.5px;
+  letter-spacing:.12em;line-height:1.6;color:rgba(240,207,133,.55);
+}
+#chapter-magic .mg-log-line{
+  opacity:0;transform:translateY(4px);
+  transition:opacity .5s var(--ease-out),transform .5s var(--ease-out);
+}
+#chapter-magic .mg-log-line.on{opacity:1;transform:none}
+#chapter-magic .mg-log-name{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;
+  opacity:0;transform:translateY(6px);
+  transition:opacity 1s var(--ease-out),transform 1s var(--ease-out);
+}
+#chapter-magic .mg-log-name.on{opacity:1;transform:none}
+#chapter-magic .mg-log-name .n{
+  font-family:var(--serif-display);font-size:clamp(14px,1.8vw,19px);
+  letter-spacing:.14em;color:#ffe6ab;text-shadow:0 0 24px rgba(255,210,130,.6);
+}
+#chapter-magic .mg-log-name .s{
+  font-family:var(--serif-body);font-style:italic;font-size:11px;
+  letter-spacing:.04em;color:rgba(240,222,186,.6);
+}
+
+/* the wish form */
+#chapter-magic .mg-wish{display:flex;flex-direction:column;gap:10px}
+#chapter-magic .mg-question{
+  margin:0;font-family:var(--serif-old);font-style:italic;
+  font-size:clamp(18px,2.3vw,25px);color:#f0dfb8;
+}
+#chapter-magic .mg-question-cn{
+  margin:0;font-family:var(--cjk-serif);font-size:clamp(11.5px,1.4vw,13.5px);
+  line-height:1.8;color:rgba(232,226,210,.5);
+}
+#chapter-magic .mg-wish-field{display:flex;gap:8px;margin-top:6px}
+#chapter-magic .mg-wish-input{
+  flex:1;min-width:0;
+  padding:12px 14px;border-radius:2px;
+  font-family:var(--cjk-serif);font-size:14px;color:#f3e8cf;
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(201,162,74,.26);outline:none;
+  transition:border-color .35s,background .35s,box-shadow .35s;
+}
+#chapter-magic .mg-wish-input::placeholder{color:rgba(232,226,210,.28);font-size:12.5px}
+#chapter-magic .mg-wish-input:focus{
+  border-color:rgba(240,207,133,.6);background:rgba(255,255,255,.075);
+  box-shadow:0 0 0 3px rgba(201,162,74,.10);
+}
+#chapter-magic .mg-wish-input:disabled{opacity:.4}
+#chapter-magic .mg-fire{
+  flex:none;padding:12px 18px;border-radius:2px;
+  font-family:var(--serif-display);font-size:9.5px;letter-spacing:.22em;
+  color:#2a1a06;background:linear-gradient(180deg,#f4d98b,#c9a24a);
+  border:1px solid rgba(255,240,200,.5);
+  box-shadow:0 8px 24px -10px rgba(220,170,70,.9);
+  transition:transform .25s,filter .3s,opacity .5s;
+}
+#chapter-magic .mg-fire:hover{transform:translateY(-1px);filter:brightness(1.07)}
+#chapter-magic .mg-fire.done{opacity:.28;cursor:default;transform:none}
+#chapter-magic .mg-examples{
+  margin:12px 0 0;font-family:var(--cjk-serif);font-size:11px;line-height:1.9;
+  color:rgba(232,226,210,.34);
+}
+#chapter-magic .mg-hmm{
+  margin:2px 0 0;font-family:var(--cjk-sans);font-size:10.5px;
+  letter-spacing:.08em;color:rgba(201,162,74,.42);
+}
+
+/* jars thrown into the cauldron */
+#chapter-magic .mg-jar{
+  position:absolute;z-index:4;pointer-events:none;
+  color:rgba(160,220,190,.6);
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  opacity:0;
+}
+#chapter-magic .mg-jar.fly{animation:jarFly 1.05s cubic-bezier(.4,0,.7,1) forwards}
+#chapter-magic .mg-jar-label{
+  font-family:var(--cjk-serif);font-size:9px;letter-spacing:.1em;
+  color:rgba(240,222,186,.8);white-space:nowrap;
+  text-shadow:0 0 10px rgba(0,0,0,.8);
+}
+@keyframes jarFly{
+  0%{opacity:0;transform:translate(110vw,-20vh) rotate(-24deg) scale(.6)}
+  18%{opacity:1}
+  70%{opacity:1;transform:translate(calc(var(--tx) - 50vw),calc(var(--ty) - 50vh)) rotate(6deg) scale(.8)}
+  100%{opacity:0;transform:translate(calc(var(--tx) - 50vw),calc(var(--ty) - 50vh)) rotate(18deg) scale(.35)}
+}
+#chapter-magic .mg-splash{
+  position:absolute;z-index:3;width:10px;height:10px;margin:-5px 0 0 -5px;
+  border-radius:50%;pointer-events:none;
+  border:1px solid rgba(255,230,170,.75);
+  animation:splashRing .9s ease-out forwards;
+}
+@keyframes splashRing{
+  0%{opacity:.9;transform:scale(.3)}
+  100%{opacity:0;transform:scale(7)}
+}
+
+/* the vial, raised out of the smoke */
+#chapter-magic .mg-vial{
+  position:absolute;left:50%;top:50%;z-index:5;
+  width:min(46%,360px);height:auto;aspect-ratio:1/1;
+  margin-left:calc(min(46%,360px) / -2);
+  margin-top:calc(min(46%,360px) / -2);
+  opacity:0;transform:translateY(28px) scale(.86);pointer-events:none;
+  transition:opacity 1.2s var(--ease-out),transform 1.6s cubic-bezier(.2,1.3,.4,1);
+  filter:drop-shadow(0 18px 40px rgba(0,0,0,.7));
+}
+#chapter-magic .mg-vial.on{opacity:1;transform:none}
+#chapter-magic .mg-vial canvas{width:100%;height:100%}
+
+/* ---------------------------------------------------------- archive card */
+#chapter-magic .mg-view-5{justify-content:flex-start;overflow-y:auto;scrollbar-width:none;
+  padding-top:0;padding-bottom:0}
+#chapter-magic .mg-view-5::-webkit-scrollbar{width:0}
+/* the sheet fills the viewport; it is an archive drawer, not a floating card */
+#chapter-magic .mg-archive-scroll{
+  flex:1 0 auto;width:100%;display:flex;justify-content:center;
+  padding:clamp(14px,3vh,34px) clamp(14px,3vw,36px);
+}
+#chapter-magic .mg-archive{
+  position:relative;width:min(900px,100%);min-height:min(84vh,940px);
+  margin:auto;
+  color:#3a2410;
+  filter:drop-shadow(0 40px 80px rgba(0,0,0,.85));
+}
+#chapter-magic .mg-arch-bg{position:absolute;inset:0;pointer-events:none}
+#chapter-magic .mg-arch-bg svg{width:100%;height:100%;display:block}
+#chapter-magic .mg-arch-inner{
+  position:relative;padding:clamp(30px,5vh,56px) clamp(22px,5vw,64px) clamp(28px,4vh,48px);
+}
+#chapter-magic .mg-arch-head{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;
+  color:rgba(120,30,24,.72);
+}
+#chapter-magic .mg-arch-title{margin-top:16px}
+#chapter-magic .mg-arch-name{
+  margin:0;font-family:var(--serif-display);font-weight:700;
+  font-size:clamp(24px,4vw,44px);letter-spacing:.08em;color:#3a1d0a;
+  line-height:1.1;
+}
+#chapter-magic .mg-arch-sub{
+  margin:8px 0 0;font-family:var(--serif-body);font-style:italic;
+  font-size:clamp(13px,1.7vw,17px);color:rgba(90,60,26,.8);
+}
+#chapter-magic .mg-arch-appearance{
+  margin:20px 0 0;font-family:var(--cjk-serif);font-size:clamp(13px,1.6vw,15px);
+  line-height:1.95;color:#4a3018;
+  padding-left:14px;border-left:2px solid rgba(140,29,24,.35);
+}
+#chapter-magic .mg-arch-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;
+  margin-top:26px;padding-top:22px;border-top:1px solid rgba(120,86,42,.3);
+}
+#chapter-magic .mg-arch-cell.wide{grid-column:1/-1}
+#chapter-magic .mg-arch-cell h4{
+  margin:0 0 6px;font-family:var(--mono);font-size:8.5px;
+  letter-spacing:.24em;font-weight:400;color:rgba(120,30,24,.7);
+  text-transform:uppercase;
+}
+#chapter-magic .mg-arch-cell p{
+  margin:0;font-family:var(--cjk-serif);font-size:13px;line-height:1.85;color:#4a3018;
+}
+#chapter-magic .mg-arch-ings{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#chapter-magic .mg-arch-ings li{
+  display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;
+  font-family:var(--cjk-serif);font-size:13px;line-height:1.7;
+}
+#chapter-magic .mg-arch-ings b{
+  font-family:var(--serif-body);font-style:italic;font-weight:600;
+  color:#3a1d0a;min-width:150px;
+}
+#chapter-magic .mg-arch-ings span{color:rgba(90,60,26,.78);font-size:12.5px}
+#chapter-magic .mg-arch-ded{
+  font-family:var(--cjk-serif);font-size:clamp(14px,1.8vw,16px) !important;
+  line-height:2 !important;color:#3a1d0a !important;
+  font-style:normal;
+}
+#chapter-magic .mg-arch-foot{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;
+  margin-top:26px;padding-top:20px;border-top:1px solid rgba(120,86,42,.3);
+}
+#chapter-magic .mg-arch-for{display:flex;flex-direction:column;gap:4px}
+#chapter-magic .mg-arch-no{text-align:right;display:flex;flex-direction:column;gap:4px}
+#chapter-magic .mg-arch-foot .k{
+  font-family:var(--mono);font-size:8px;letter-spacing:.24em;color:rgba(120,30,24,.68);
+}
+#chapter-magic .mg-arch-foot .v{
+  font-family:var(--cjk-serif);font-size:12px;letter-spacing:.06em;color:#3a2410;
+}
+#chapter-magic .mg-arch-seal{display:flex;justify-content:center}
+#chapter-magic .mg-arch-seal svg{filter:drop-shadow(0 6px 12px rgba(80,10,8,.45))}
+#chapter-magic .mg-archive.stamped .mg-arch-seal svg{animation:sealGlow 2.4s ease-out}
+@keyframes sealGlow{
+  0%{filter:drop-shadow(0 6px 12px rgba(80,10,8,.45))}
+  30%{filter:drop-shadow(0 0 26px rgba(200,60,40,.8)) brightness(1.12)}
+  100%{filter:drop-shadow(0 6px 12px rgba(80,10,8,.45))}
+}
+#chapter-magic .mg-arch-success{
+  display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;
+  margin-top:26px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;
+  color:rgba(120,30,24,.78);
+}
+#chapter-magic .mg-next{
+  display:block;margin:30px auto 0;
+  color:#f6ead0;background:linear-gradient(180deg,#5c4520,#3a2a12);
+}
+
+/* ------------------------------------------------------------- ink */
+/* inkWrite is a shared fx module, but its rules live in ch3.css — restated
+   here so the letter writes itself with or without chapter 3 in the DOM. */
+#chapter-magic .ink-text{display:inline}
+#chapter-magic .ink-c{
+  position:relative;top:.14em;opacity:0;
+  transition:opacity .3s linear,top .42s var(--ease-out),color 1.5s ease-out,text-shadow 1.5s ease-out;
+}
+#chapter-magic .ink-c.on{opacity:1;top:0}
+#chapter-magic .ink-c.ink-wet{color:#1e1004;text-shadow:0 0 .55em rgba(62,34,8,.55)}
+#chapter-magic .ink-text.dried .ink-c{text-shadow:none}
+#chapter-magic .ink-block{
+  opacity:0;transform:translateY(6px);
+  transition:opacity 1.1s var(--ease-out),transform 1.1s var(--ease-out);
+}
+#chapter-magic .ink-block.on{opacity:1;transform:none}
+
+/* --------------------------------------------------------- responsive */
+@media (max-width:900px){
+  #chapter-magic .mg-bench{grid-template-columns:1fr}
+  #chapter-magic .mg-cauldron-wrap{aspect-ratio:1.05/1}
+  #chapter-magic .mg-actmark{font-size:8px}
+  #chapter-magic .mg-act,.mg-actcn{display:none}
+}
+@media (max-width:620px){
+  #chapter-magic .mg-card{max-height:64vh}
+  #chapter-magic .mg-diary{max-height:60vh}
+  #chapter-magic .mg-arch-grid{grid-template-columns:1fr}
+  #chapter-magic .mg-arch-foot{grid-template-columns:1fr;text-align:center}
+  #chapter-magic .mg-arch-no{text-align:center}
+  #chapter-magic .mg-arch-ings b{min-width:0}
+  #chapter-magic .mg-rule{margin:14px 0 16px}
+  #chapter-magic .mg-q{font-size:14px;margin:16px 0 10px}
+  #chapter-magic .mg-wish-field{flex-wrap:wrap}
+  #chapter-magic .mg-fire{width:100%}
+  #chapter-magic .mg-shelf{display:none}
+}

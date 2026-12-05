@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05060a">
+<title>Personalise · Project18</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/config.css">
+</head>
+<body class="config">
+<div class="cfg-bg" aria-hidden="true"></div>
+
+<header class="cfg-head">
+  <a class="cfg-back" href="index.html">&larr; BACK TO TITLE</a>
+  <p class="cfg-kicker">PROJECT18 &middot; PERSONALISATION</p>
+  <h1 class="cfg-title">MAKE IT <span>YOURS</span></h1>
+  <p class="cfg-sub">
+    The experience reads this name, house, wand and Patronus into its five chapters.<br>
+    <em>All of it stays in this browser. Nothing here is uploaded.</em>
+  </p>
+</header>
+
+<main class="cfg-wrap">
+  <form id="cfg-form" class="cfg-form" autocomplete="off" novalidate>
+
+    <!-- 01 identity -------------------------------------------------------- -->
+    <section class="cfg-sec">
+      <div class="cfg-sec-head">
+        <span class="cfg-num">01</span>
+        <h2>Identity</h2>
+        <p>Shown on the Ministry certificate and the closing frame.</p>
+      </div>
+
+      <div class="cfg-row">
+        <label class="cfg-field">
+          <span>Your name</span>
+          <input id="f-name" name="name" type="text" maxlength="48" placeholder="Your Name" spellcheck="false">
+        </label>
+        <label class="cfg-field">
+          <span>Name in Chinese <i>(optional)</i></span>
+          <input id="f-nameCn" name="nameCn" type="text" maxlength="24" placeholder="你的名字">
+        </label>
+      </div>
+
+      <label class="cfg-field">
+        <span>Wizarding name</span>
+        <input id="f-magicName" name="magicName" type="text" maxlength="48" placeholder="Your Wizarding Name" spellcheck="false">
+      </label>
+
+      <label class="cfg-field cfg-field--date">
+        <span>Date of birth</span>
+        <input id="f-birthDate" name="birthDate" type="date">
+        <em id="age-hint" class="cfg-hint"></em>
+      </label>
+    </section>
+
+    <!-- 02 house ----------------------------------------------------------- -->
+    <section class="cfg-sec">
+      <div class="cfg-sec-head">
+        <span class="cfg-num">02</span>
+        <h2>House</h2>
+        <p>The crest is drawn onto the record in Chapter III.</p>
+      </div>
+      <div id="house-grid" class="opt-grid opt-grid--house" role="radiogroup" aria-label="House"></div>
+    </section>
+
+    <!-- 03 wand ------------------------------------------------------------ -->
+    <section class="cfg-sec">
+      <div class="cfg-sec-head">
+        <span class="cfg-num">03</span>
+        <h2>Wand</h2>
+        <p>Wood, core, length and flexibility, as Ollivanders would record them.</p>
+      </div>
+      <div class="cfg-row cfg-row--4">
+        <label class="cfg-field"><span>Wood</span><select id="f-wood"></select></label>
+        <label class="cfg-field"><span>Core</span><select id="f-core"></select></label>
+        <label class="cfg-field"><span>Length</span><select id="f-length"></select></label>
+        <label class="cfg-field"><span>Flexibility</span><select id="f-flex"></select></label>
+      </div>
+    </section>
+
+    <!-- 04 patronus -------------------------------------------------------- -->
+    <section class="cfg-sec">
+      <div class="cfg-sec-head">
+        <span class="cfg-num">04</span>
+        <h2>Patronus</h2>
+        <p>The silver mist in Chapter III condenses into this animal.</p>
+      </div>
+      <div id="patronus-grid" class="opt-grid opt-grid--patronus" role="radiogroup" aria-label="Patronus"></div>
+    </section>
+
+    <!-- 05 portrait -------------------------------------------------------- -->
+    <section class="cfg-sec">
+      <div class="cfg-sec-head">
+        <span class="cfg-num">05</span>
+        <h2>Portrait</h2>
+        <p>Any square-ish photo. It is resized on this machine and kept in this browser only.</p>
+      </div>
+
+      <div class="cfg-portrait">
+        <div class="portrait-frame" id="p-frame">
+          <img id="p-img" alt="Portrait preview">
+          <div class="pq"></div>
+        </div>
+
+        <div class="cfg-portrait-side">
+          <label class="cfg-upload">
+            <input id="f-photo" type="file" accept="image/*">
+            <span class="cfg-upload-btn">CHOOSE A PHOTO</span>
+          </label>
+          <button id="p-remove" type="button" class="cfg-linkbtn">Use the placeholder</button>
+
+          <div class="cfg-slider">
+            <label for="f-px"><span>Horizontal</span><output id="o-px"></output></label>
+            <input id="f-px" type="range" min="0" max="100" step="1">
+          </div>
+          <div class="cfg-slider">
+            <label for="f-py"><span>Vertical</span><output id="o-py"></output></label>
+            <input id="f-py" type="range" min="0" max="100" step="1">
+          </div>
+          <div class="cfg-slider">
+            <label for="f-ps"><span>Zoom</span><output id="o-ps"></output></label>
+            <input id="f-ps" type="range" min="100" max="200" step="1">
+          </div>
+
+          <p class="cfg-note">
+            Want a portrait in the spirit of the films? Screenshot or save one from
+            <a href="https://www.harrypotter.com" target="_blank" rel="noopener noreferrer">harrypotter.com</a>
+            and upload it here. You can also use any photo of yourself.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 words ----------------------------------------------------------- -->
+    <section class="cfg-sec">
+      <div class="cfg-sec-head">
+        <span class="cfg-num">06</span>
+        <h2>The last words of the old year</h2>
+        <p>One sentence, written at the age you are leaving behind. It is the prompt the AI letter answers.</p>
+      </div>
+      <label class="cfg-field">
+        <span class="cfg-sr">Your sentence</span>
+        <textarea id="f-words" rows="3" maxlength="80" placeholder="一朝梦醒，我已名满天下。"></textarea>
+      </label>
+    </section>
+
+    <!-- save bar ----------------------------------------------------------- -->
+    <div class="cfg-savebar">
+      <div class="cfg-status" id="cfg-status" role="status" aria-live="polite">Using the default template.</div>
+      <div class="cfg-actions">
+        <button type="button" id="cfg-reset" class="cfg-btn cfg-btn--ghost">RESET</button>
+        <button type="submit" class="cfg-btn cfg-btn--primary">SAVE &amp; BEGIN <span>&#9656;</span></button>
+      </div>
+    </div>
+  </form>
+
+  <!-- live preview --------------------------------------------------------- -->
+  <aside class="cfg-preview" aria-label="Preview">
+    <div class="cfg-preview-inner">
+      <p class="cfg-preview-kicker">PREVIEW</p>
+
+      <div class="pv-portrait">
+        <img id="pv-img" alt="">
+        <div class="pq"></div>
+      </div>
+
+      <div class="pv-name" id="pv-name"></div>
+      <div class="pv-cn" id="pv-cn"></div>
+
+      <div class="pv-crest" id="pv-crest"></div>
+      <div class="pv-house" id="pv-house"></div>
+
+      <dl class="pv-list">
+        <div><dt>WAND</dt><dd id="pv-wand"></dd></div>
+        <div><dt>PATRONUS</dt><dd id="pv-patronus"></dd></div>
+        <div><dt>AGE</dt><dd id="pv-age"></dd></div>
+      </dl>
+
+      <blockquote class="pv-words" id="pv-words"></blockquote>
+
+      <p class="cfg-note cfg-note--fine">
+        Stored as <code>p18.profile.v1</code> in this browser's localStorage.
+        Your API key lives in <code>.env</code> on the server and is never involved here.
+      </p>
+    </div>
+  </aside>
+</main>
+
+<noscript><p class="cfg-noscript">This page needs JavaScript to save your profile.</p></noscript>
+
+<script type="module" src="js/config.js"></script>
+</body>
+</html>

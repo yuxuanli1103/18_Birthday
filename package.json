@@ -1,0 +1,13 @@
+{
+  "name": "project18",
+  "version": "18.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "PROJECT 18.0 — a five-chapter interactive birthday experience",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node server/server.js"
+  }
+}

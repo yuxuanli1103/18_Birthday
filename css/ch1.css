@@ -1,0 +1,101 @@
+/* ---------- CH1 · fractal universe ---------- */
+#chapter-fractal{background:#000}
+.fractal-ui{
+  position:absolute;inset:0;z-index:10;pointer-events:none;
+  padding:clamp(22px,4vh,52px) clamp(20px,4vw,64px);
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+/* The dive passes through frames whose upper-left is solid gold (the outer
+   field of the set), and the title is cream type sitting straight on it. These
+   two scrims pin the corners to night without touching the centre, where the
+   fractal is supposed to be seen. They fade out with the rest of the UI when
+   the particle "18" takes over. */
+.fractal-ui::before,
+.fractal-ui::after{
+  content:'';position:absolute;pointer-events:none;
+  transition:opacity 1.8s var(--ease-out);
+}
+.fractal-ui::before{
+  left:0;top:0;width:min(980px,86vw);height:min(460px,52vh);
+  background:radial-gradient(ellipse at 0% 0%,
+    rgba(2,4,10,.74) 0%, rgba(2,4,10,.52) 40%, rgba(2,4,10,0) 74%);
+}
+.fractal-ui::after{
+  right:0;bottom:0;width:min(560px,70vw);height:min(300px,38vh);
+  background:radial-gradient(ellipse at 100% 100%,
+    rgba(2,4,10,.66) 0%, rgba(2,4,10,.40) 44%, rgba(2,4,10,0) 76%);
+}
+.fractal-ui.eighteen::before,
+.fractal-ui.eighteen::after{opacity:0}
+
+.fr-title{position:relative;opacity:0;transform:translateY(14px);transition:opacity 2s var(--ease-out),transform 2s var(--ease-out)}
+.fr-title.show, .fractal-ui.show-title .fr-title{opacity:1;transform:none}
+.fr-title h2{
+  margin:14px 0 0;font-family:var(--serif-display);font-weight:400;
+  font-size:clamp(22px,4.2vw,52px);letter-spacing:.24em;color:#f1e8d4;
+  text-shadow:0 0 40px rgba(120,160,255,.25),0 2px 18px rgba(2,4,10,.75);
+}
+.fr-eq{margin:10px 0 0;font-family:var(--mono);font-size:clamp(11px,1.2vw,14px);color:rgba(159,215,255,.78);letter-spacing:.18em;text-shadow:0 1px 10px rgba(2,4,10,.8)}
+.fr-cn{margin:14px 0 0;font-family:var(--cjk-serif);font-size:clamp(11px,1.3vw,14px);color:rgba(232,226,210,.62);letter-spacing:.22em;text-shadow:0 1px 10px rgba(2,4,10,.85)}
+
+.fr-depth{
+  position:relative;
+  align-self:flex-end;text-align:right;min-width:min(340px,74vw);
+  opacity:0;transform:translateY(10px);
+  transition:opacity 1.6s var(--ease-out),transform 1.6s var(--ease-out);
+}
+.fractal-ui.show-depth .fr-depth{opacity:1;transform:none}
+.fr-depth-label{font-family:var(--serif-display);font-size:9px;letter-spacing:.36em;color:rgba(159,215,255,.5);text-indent:.36em}
+.fr-depth-val{
+  font-family:var(--serif-display);font-size:clamp(26px,3.4vw,42px);letter-spacing:.06em;
+  color:#dff0ff;margin:4px 0 8px;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 26px rgba(120,180,255,.4);
+}
+.fr-depth-bar{height:1px;background:rgba(159,215,255,.16);position:relative;overflow:hidden}
+.fr-depth-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,rgba(159,215,255,.2),#9fd7ff);transition:width .4s linear,background .6s}
+.fr-depth-bar.hot i{background:linear-gradient(90deg,#9fd7ff,#f4d98b)}
+.fr-layer{margin-top:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.26em;color:rgba(232,226,210,.4)}
+
+.fr-freeze{
+  position:absolute;left:50%;bottom:clamp(70px,14vh,150px);transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.fr-freeze span{
+  font-family:var(--serif-display);font-size:clamp(9px,1.1vw,11.5px);letter-spacing:.46em;text-indent:.46em;
+  color:rgba(244,217,139,.0);transform:translateY(8px);
+  transition:color .5s var(--ease-out),transform .5s var(--ease-out);
+  transition-delay:calc(var(--i) * .42s);
+}
+.fr-freeze.on span{color:rgba(244,217,139,.75);transform:none}
+
+/* once the glyphs start assembling, everything else steps back so the
+   number owns the frame */
+.fractal-ui .fr-title,
+.fractal-ui .fr-depth,
+.fractal-ui .fr-freeze{transition:opacity 1.8s var(--ease-out),transform 2s var(--ease-out)}
+.fractal-ui.eighteen .fr-title{opacity:0;transform:translateY(-14px)}
+.fractal-ui.eighteen .fr-depth{opacity:0;transform:translateY(10px)}
+.fractal-ui.eighteen .fr-freeze{opacity:0}
+
+/* signature line that lands under the number */
+.fr-sign{
+  position:absolute;left:50%;bottom:clamp(46px,8vh,86px);transform:translateX(-50%) translateY(10px);
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+  opacity:0;transition:opacity 2.2s var(--ease-out),transform 2.2s var(--ease-out);
+}
+.fr-sign.on{opacity:1;transform:translateX(-50%)}
+.fr-sign b{
+  font-family:var(--serif-display);font-weight:400;font-size:clamp(10px,1.15vw,13px);
+  letter-spacing:.5em;text-indent:.5em;color:rgba(244,217,139,.82);
+}
+.fr-sign i{
+  font-family:var(--cjk-serif);font-style:normal;font-size:clamp(10px,1.2vw,13px);
+  letter-spacing:.34em;text-indent:.34em;color:rgba(232,226,210,.5);
+}
+
+/* The shader already vignettes with an aspect-aware falloff; the global
+   .fx-vignette sits on top of it and the two together crushed the right and
+   bottom edges of every dive frame to black. Keep a hint of the shared overlay
+   for consistency with the other chapters, but let the fractal's own edges
+   through — on a wide screen that rim is where the boundary structure lives. */
+body.chapter-fractal .fx-vignette{opacity:.34}

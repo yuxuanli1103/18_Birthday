@@ -1,0 +1,201 @@
+/* ---------- CH2 · system anomaly ---------- */
+#chapter-terminal{
+  background:#000;
+  font-family:var(--mono);
+  /* the whole chapter is slightly over-saturated: a CRT that has been left on
+     too long in a room nobody visits */
+  filter:saturate(1.06);
+}
+#chapter-terminal.shake{animation:termShake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes termShake{
+  0%,100%{transform:translate(0,0)}
+  10%{transform:translate(calc(var(--shake,3px) * -1),1px)}
+  25%{transform:translate(var(--shake,3px),-1px)}
+  40%{transform:translate(calc(var(--shake,3px) * -.7),-1px)}
+  55%{transform:translate(calc(var(--shake,3px) * .6),1px)}
+  70%{transform:translate(calc(var(--shake,3px) * -.35),0)}
+  85%{transform:translate(calc(var(--shake,3px) * .2),0)}
+}
+
+/* ---------- the log ---------- */
+.term{
+  position:absolute;inset:0;z-index:10;pointer-events:none;
+  padding:clamp(26px,4.2vh,54px) clamp(20px,4vw,60px) clamp(58px,8vh,92px);
+  opacity:0;transition:opacity .8s var(--ease-out);
+  font-size:clamp(10.5px,1.02vw,13.5px);
+  line-height:1.75;
+  letter-spacing:.02em;
+}
+.term.on{opacity:1}
+.term.clearing{opacity:0;transition-duration:.7s}
+
+.term-scroll{
+  position:absolute;left:clamp(20px,4vw,60px);right:clamp(20px,4vw,60px);
+  bottom:clamp(58px,8vh,92px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  max-height:calc(100% - 120px);
+  overflow:hidden;
+}
+.term-line{
+  white-space:pre-wrap;word-break:break-word;
+  opacity:0;transform:translateY(6px);
+  transition:opacity .28s linear,transform .28s var(--ease-out);
+  padding:1px 0;
+  text-shadow:0 0 10px currentColor;
+}
+.term-line.on{opacity:1;transform:none}
+.term-line.dim{color:rgba(126,247,176,.44);text-shadow:0 0 8px rgba(126,247,176,.14)}
+.term-line.warn{color:#f4d98b;text-shadow:0 0 14px rgba(244,217,139,.4)}
+.term-line.err{color:#ff7a5e;text-shadow:0 0 16px rgba(255,90,60,.45)}
+.term-line.ok{color:#9dffd0;text-shadow:0 0 18px rgba(126,247,176,.55);letter-spacing:.12em}
+.term-line.fatal{
+  color:#ff3b30;font-weight:700;letter-spacing:.04em;
+  text-shadow:0 0 22px rgba(255,40,30,.75),0 0 60px rgba(255,40,30,.35);
+}
+.term-line .tag-bad{
+  display:inline-block;margin-left:.9em;padding:0 .5em;
+  font-size:.82em;letter-spacing:.12em;
+  color:#ff5f4a;border:1px solid rgba(255,95,74,.45);
+  background:rgba(255,60,40,.07);
+  animation:tagIn .3s var(--ease-out) both;
+}
+@keyframes tagIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* blinking block cursor, bottom-left */
+.term-carets{
+  position:absolute;left:clamp(20px,4vw,60px);bottom:clamp(30px,5vh,58px);
+  display:flex;align-items:center;
+}
+.term-carets i{
+  display:block;width:8px;height:15px;background:#7ef7b0;
+  box-shadow:0 0 12px rgba(126,247,176,.7);
+  animation:caretBlink 1.05s steps(1) infinite;
+}
+@keyframes caretBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+/* ---------- the centred system voice ---------- */
+.term-center{
+  position:absolute;inset:0;z-index:11;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(14px,2.2vh,26px);
+  padding:0 clamp(24px,7vw,120px);
+  text-align:center;
+  opacity:0;transition:opacity 1s var(--ease-out);
+}
+.term-center.on{opacity:1}
+
+.term-big{
+  opacity:0;transform:translateY(10px);
+  transition:opacity .9s var(--ease-out),transform .9s var(--ease-out),color .6s;
+  font-size:clamp(19px,3.1vw,40px);
+  letter-spacing:.05em;line-height:1.42;
+  color:#e6f7ff;
+  text-shadow:0 0 26px rgba(150,210,255,.35);
+  white-space:pre-line;
+}
+.term-big.on{opacity:1;transform:none}
+.term-big.calc{
+  font-size:clamp(13px,1.55vw,19px);
+  letter-spacing:.22em;color:rgba(126,247,176,.82);
+  text-shadow:0 0 18px rgba(126,247,176,.35);
+  animation:calcPulse 2.2s ease-in-out infinite;
+}
+@keyframes calcPulse{0%,100%{opacity:.62}50%{opacity:1}}
+.term-big.aphorism{
+  font-family:var(--serif-display);font-weight:400;
+  font-size:clamp(22px,3.9vw,54px);
+  letter-spacing:.11em;
+  color:#f2f7ff;
+  text-shadow:0 0 40px rgba(160,205,255,.3),0 0 120px rgba(120,170,255,.16);
+}
+.term-big.search{
+  font-size:clamp(13px,1.5vw,18px);
+  letter-spacing:.16em;color:rgba(126,247,176,.8);
+  text-shadow:0 0 14px rgba(126,247,176,.3);
+}
+
+.term-answer{
+  opacity:0;transform:scale(.96);
+  transition:opacity .55s var(--ease-out),transform .55s var(--ease-out);
+  font-size:clamp(16px,2.4vw,32px);
+  letter-spacing:.2em;white-space:pre-line;line-height:1.6;
+  color:#ff5f4a;
+  text-shadow:0 0 26px rgba(255,60,40,.55),0 0 70px rgba(255,40,30,.25);
+}
+.term-answer.on{opacity:1;transform:none}
+
+/* the truth table */
+.term-table{
+  display:flex;flex-direction:column;gap:clamp(6px,1.1vh,12px);
+  min-width:min(560px,88vw);
+  opacity:0;transition:opacity .6s var(--ease-out);
+}
+.term-table.on{opacity:1}
+.term-table.dim{opacity:0;transition-duration:.5s}
+.tr-row{
+  display:flex;align-items:baseline;justify-content:space-between;gap:24px;
+  padding:3px 0;
+  border-bottom:1px solid rgba(126,247,176,.06);
+  opacity:0;transform:translateX(-10px);
+  transition:opacity .45s var(--ease-out),transform .45s var(--ease-out);
+  font-size:clamp(12px,1.45vw,18px);
+}
+.tr-row.on{opacity:1;transform:none}
+.tr-q{color:rgba(214,236,255,.74);letter-spacing:.04em;text-align:left}
+.tr-a{letter-spacing:.14em;font-weight:700;white-space:nowrap}
+.tr-a.yes{color:#9dffd0;text-shadow:0 0 16px rgba(126,247,176,.6)}
+.tr-a.no{color:#ff6f5c;text-shadow:0 0 16px rgba(255,60,40,.5)}
+.term-table.settled .tr-row{border-bottom-color:rgba(126,247,176,.13)}
+
+/* conclusion */
+.term-conclusion{
+  display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2vh,22px);
+  opacity:0;transform:translateY(14px);
+  transition:opacity 1.2s var(--ease-out),transform 1.2s var(--ease-out);
+}
+.term-conclusion.on{opacity:1;transform:none}
+.tc-label{
+  font-size:clamp(11px,1.2vw,15px);letter-spacing:.28em;
+  color:rgba(126,247,176,.6);
+}
+.tc-line{
+  font-family:var(--serif-display);font-weight:700;
+  font-size:clamp(17px,2.9vw,38px);
+  letter-spacing:.11em;line-height:1.35;
+  color:#ffffff;
+  text-shadow:0 0 30px rgba(180,225,255,.5),0 0 90px rgba(120,190,255,.3);
+}
+
+/* the closing state: the truth table stays but recedes under the conclusion */
+.term-table.under{opacity:.22;margin-bottom:clamp(6px,1.4vh,16px);transition:opacity 1.2s var(--ease-out)}
+
+/* retiring centred lines */
+.term-big.dim{opacity:0;transform:translateY(-8px);transition-duration:.55s}
+.term-answer.dim{opacity:0;transform:scale(.97);transition-duration:.5s}
+
+/* the moment the text stops being text: hide the DOM, the glyphs are particles
+   from here on */
+.term-center.disintegrating .term-big,
+.term-center.disintegrating .term-answer,
+.term-center.disintegrating .term-conclusion,
+.term-center.disintegrating .term-table{
+  opacity:0;transition:opacity .35s var(--ease-out);
+  filter:blur(2px);
+}
+
+/* white flash on the fatal error */
+.term-flash{
+  position:absolute;inset:0;z-index:14;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%, rgba(255,80,50,.32), transparent 62%);
+  opacity:0;mix-blend-mode:screen;
+}
+.term-flash.on{animation:termFlash .85s ease-out forwards}
+@keyframes termFlash{0%{opacity:0}6%{opacity:1}100%{opacity:0}}
+
+@media (max-width:720px){
+  .term-scroll{max-height:calc(100% - 96px)}
+  .term{font-size:11px;line-height:1.7}
+  .tr-row{gap:12px;font-size:12px}
+  .term-table{min-width:0;width:100%}
+  .tc-line{letter-spacing:.06em}
+}
